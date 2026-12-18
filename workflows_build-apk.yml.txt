@@ -29,6 +29,13 @@ jobs:
           gradle-version: "8.9"
       - name: Extract project archive
         run: unzip -q "UltronAndroid (1).zip" -d build-source
+      - name: Prepare local speaker recognition runtime
+        run: |
+          mkdir -p build-source/UltronAndroid/app/libs
+          curl --fail --location --retry 3 \
+            https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-static-link-onnxruntime-2.0.4.aar \
+            --output build-source/UltronAndroid/app/libs/sherpa-onnx.aar
+          echo "0a8a733aeec4da28f0a22375606ee1c7d8b9c7125babd707a9a0d4e3a3975087  build-source/UltronAndroid/app/libs/sherpa-onnx.aar" | sha256sum --check
       - name: Build debug APK
         run: gradle -p build-source/UltronAndroid :app:assembleDebug
       - uses: actions/upload-artifact@v4
