@@ -3,7 +3,10 @@ name: Build Ultron debug APK
 on:
   push:
     branches:
-      - copilot/build-apk-20261217
+      - main
+    paths:
+      - "UltronAndroid (1).zip"
+      - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
 permissions:
