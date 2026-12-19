@@ -36,8 +36,24 @@ jobs:
             https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-static-link-onnxruntime-2.0.4.aar \
             --output build-source/UltronAndroid/app/libs/sherpa-onnx.aar
           echo "0a8a733aeec4da28f0a22375606ee1c7d8b9c7125babd707a9a0d4e3a3975087  build-source/UltronAndroid/app/libs/sherpa-onnx.aar" | sha256sum --check
+      - name: Limit APK to arm64 devices
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          gradle_file = Path("build-source/UltronAndroid/app/build.gradle.kts")
+          content = gradle_file.read_text()
+          marker = "    defaultConfig {\n"
+          if content.count(marker) != 1:
+              raise SystemExit("Expected one defaultConfig block in app/build.gradle.kts")
+          content = content.replace(
+              marker,
+              marker + '        ndk { abiFilters += "arm64-v8a" }\n',
+              1,
+          )
+          gradle_file.write_text(content)
       - name: Build debug APK
-        run: gradle -p build-source/UltronAndroid :app:assembleDebug -Pandroid.injected.build.abi=arm64-v8a
+        run: gradle -p build-source/UltronAndroid :app:assembleDebug
       - name: Locate debug APK
         run: find build-source/UltronAndroid/app/build/outputs/apk -type f -name "*.apk" -print
       - uses: actions/upload-artifact@v4
